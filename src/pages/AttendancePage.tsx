@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Absensi } from '@/types';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonList } from '@/components/SkeletonCard';
 import { Plus, Download, Check, X, Clock, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { createPDF, addTable, savePDF } from '@/utils/pdfHelper';
 
 const STATUS_OPTS = ['hadir', 'izin', 'sakit', 'alfa'] as const;
+const STATUS_LABELS = { hadir: 'H', izin: 'I', sakit: 'S', alfa: 'A' };
 
 const AttendancePage: React.FC = () => {
   const [records, setRecords] = useState<any[]>([]);
@@ -42,19 +41,23 @@ const AttendancePage: React.FC = () => {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text('LAPORAN ABSENSI - Pesantren AT-TAUFIQ', 14, 20);
-    const tableData = records.map(r => [r.tanggal, r.santri?.nama || '-', r.santri?.nis || '-', r.status]);
-    (doc as any).autoTable({ head: [['Tanggal', 'Nama', 'NIS', 'Status']], body: tableData, startY: 30 });
-    doc.save('absensi.pdf');
+    const doc = createPDF('LAPORAN ABSENSI SANTRI', 'Pesantren AT-TAUFIQ');
+    addTable(doc, [['Tanggal', 'Nama', 'NIS', 'Status']], records.map(r => [r.tanggal, r.santri?.nama || '-', r.santri?.nis || '-', r.status]));
+    
+    const finalY = (doc as any).lastAutoTable?.finalY || 40;
+    const total = records.length;
+    const hadir = records.filter(r => r.status === 'hadir').length;
+    doc.text(`Rekap: Hadir ${hadir}/${total} (${total > 0 ? Math.round(hadir/total*100) : 0}%)`, 14, finalY + 10);
+    
+    savePDF(doc, 'laporan-absensi.pdf');
     toast.success('PDF didownload');
   };
 
   const statusIcon = (s: string) => {
-    if (s === 'hadir') return <Check className="w-4 h-4 text-primary" />;
-    if (s === 'izin') return <Clock className="w-4 h-4 text-accent" />;
-    if (s === 'sakit') return <AlertTriangle className="w-4 h-4 text-accent" />;
-    return <X className="w-4 h-4 text-destructive" />;
+    if (s === 'hadir') return <Check className="w-3.5 h-3.5 text-primary" />;
+    if (s === 'izin') return <Clock className="w-3.5 h-3.5 text-accent" />;
+    if (s === 'sakit') return <AlertTriangle className="w-3.5 h-3.5 text-accent" />;
+    return <X className="w-3.5 h-3.5 text-destructive" />;
   };
 
   if (loading) return <SkeletonList />;
@@ -62,25 +65,25 @@ const AttendancePage: React.FC = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-extrabold text-foreground">Absensi</h1>
+        <h1 className="text-lg font-extrabold text-foreground">Absensi</h1>
         <div className="flex gap-2">
-          <button onClick={exportPDF} className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center"><Download className="w-5 h-5" /></button>
-          <button onClick={() => setShowBulk(!showBulk)} className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"><Plus className="w-5 h-5 text-primary-foreground" /></button>
+          <button onClick={exportPDF} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center"><Download className="w-4 h-4" /></button>
+          <button onClick={() => setShowBulk(!showBulk)} className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center"><Plus className="w-4 h-4 text-primary-foreground" /></button>
         </div>
       </div>
 
       {showBulk && (
         <div className="sanfiq-card-elevated mb-4">
-          <p className="sanfiq-label mb-3">Absensi Hari Ini ({format(new Date(), 'dd/MM/yyyy')})</p>
-          <div className="space-y-2 max-h-60 overflow-y-auto">
+          <p className="sanfiq-label mb-2">Absensi Hari Ini ({format(new Date(), 'dd/MM/yyyy')})</p>
+          <div className="space-y-1.5 max-h-52 overflow-y-auto">
             {santriList.map(s => (
               <div key={s.id} className="flex items-center gap-2">
-                <span className="text-xs font-semibold flex-1 truncate">{s.nama}</span>
+                <span className="text-[11px] font-medium flex-1 truncate">{s.nama}</span>
                 <div className="flex gap-1">
                   {STATUS_OPTS.map(st => (
-                    <button key={st} className={`px-2 py-1 rounded-lg text-[10px] font-bold ${bulkData[s.id] === st ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                    <button key={st} className={`w-7 h-7 rounded-lg text-[10px] font-bold ${bulkData[s.id] === st ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
                       onClick={() => setBulkData({ ...bulkData, [s.id]: st })}>
-                      {st.charAt(0).toUpperCase()}
+                      {STATUS_LABELS[st]}
                     </button>
                   ))}
                 </div>
@@ -91,15 +94,13 @@ const AttendancePage: React.FC = () => {
         </div>
       )}
 
-      {records.length === 0 ? (
-        <EmptyState title="Belum ada data absensi" />
-      ) : (
+      {records.length === 0 ? <EmptyState title="Belum ada data absensi" /> : (
         records.map(r => (
           <div key={r.id} className="sanfiq-card flex items-center gap-3">
             {statusIcon(r.status)}
             <div className="flex-1">
               <p className="text-sm font-semibold text-foreground">{r.santri?.nama || '-'}</p>
-              <p className="text-xs text-muted-foreground">{r.tanggal}</p>
+              <p className="text-[10px] text-muted-foreground">{r.tanggal}</p>
             </div>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
               r.status === 'hadir' ? 'bg-primary/10 text-primary' :

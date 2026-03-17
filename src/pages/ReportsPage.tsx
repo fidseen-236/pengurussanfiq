@@ -4,11 +4,10 @@ import { Keuangan } from '@/types';
 import { SkeletonList } from '@/components/SkeletonCard';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, PieChart, Pie, Cell } from 'recharts';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { createPDF, addTable, savePDF } from '@/utils/pdfHelper';
 
-const COLORS = ['hsl(142,76%,36%)', 'hsl(0,84%,60%)'];
+const COLORS = ['hsl(174,62%,38%)', 'hsl(0,72%,55%)'];
 
 const ReportsPage: React.FC = () => {
   const [records, setRecords] = useState<Keuangan[]>([]);
@@ -27,29 +26,14 @@ const ReportsPage: React.FC = () => {
   const pieData = [{ name: 'Masuk', value: masuk }, { name: 'Keluar', value: keluar }];
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(14);
-    doc.text('LAPORAN KEUANGAN', 14, 20);
-    doc.text('Pesantren AT-TAUFIQ', 14, 28);
-    doc.setFontSize(10);
-    
-    const tableData = records.map(r => [
-      r.tanggal, r.type === 'masuk' ? 'Masuk' : 'Keluar',
-      `Rp${Number(r.nominal).toLocaleString('id-ID')}`, r.keterangan || '-'
-    ]);
-    
-    (doc as any).autoTable({
-      head: [['Tanggal', 'Tipe', 'Nominal', 'Keterangan']],
-      body: tableData,
-      startY: 35,
-    });
-    
-    const finalY = (doc as any).lastAutoTable?.finalY || 35;
+    const doc = createPDF('LAPORAN KEUANGAN', 'Pesantren AT-TAUFIQ');
+    addTable(doc, [['Tanggal', 'Tipe', 'Nominal', 'Keterangan']],
+      records.map(r => [r.tanggal, r.type === 'masuk' ? 'Masuk' : 'Keluar', `Rp${Number(r.nominal).toLocaleString('id-ID')}`, r.keterangan || '-']));
+    const finalY = (doc as any).lastAutoTable?.finalY || 40;
     doc.text(`Total Masuk: Rp${masuk.toLocaleString('id-ID')}`, 14, finalY + 10);
     doc.text(`Total Keluar: Rp${keluar.toLocaleString('id-ID')}`, 14, finalY + 18);
     doc.text(`Saldo: Rp${(masuk - keluar).toLocaleString('id-ID')}`, 14, finalY + 26);
-    
-    doc.save('laporan-keuangan.pdf');
+    savePDF(doc, 'laporan-keuangan.pdf');
     toast.success('PDF didownload');
   };
 
@@ -58,34 +42,34 @@ const ReportsPage: React.FC = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-extrabold text-foreground">Laporan</h1>
-        <button onClick={exportPDF} className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-          <Download className="w-5 h-5 text-primary-foreground" />
+        <h1 className="text-lg font-extrabold text-foreground">Laporan</h1>
+        <button onClick={exportPDF} className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center">
+          <Download className="w-4 h-4 text-primary-foreground" />
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-2 gap-3 mb-3">
         <div className="sanfiq-card text-center">
-          <p className="text-xs text-muted-foreground">Pemasukan</p>
-          <p className="text-lg font-extrabold text-primary">Rp{masuk.toLocaleString('id-ID')}</p>
+          <p className="text-[10px] text-muted-foreground">Pemasukan</p>
+          <p className="text-base font-extrabold text-primary">Rp{masuk.toLocaleString('id-ID')}</p>
         </div>
         <div className="sanfiq-card text-center">
-          <p className="text-xs text-muted-foreground">Pengeluaran</p>
-          <p className="text-lg font-extrabold text-destructive">Rp{keluar.toLocaleString('id-ID')}</p>
+          <p className="text-[10px] text-muted-foreground">Pengeluaran</p>
+          <p className="text-base font-extrabold text-destructive">Rp{keluar.toLocaleString('id-ID')}</p>
         </div>
       </div>
 
       <div className="sanfiq-card text-center">
-        <p className="text-xs text-muted-foreground mb-1">Saldo</p>
-        <p className="text-2xl font-extrabold text-primary">Rp{(masuk - keluar).toLocaleString('id-ID')}</p>
+        <p className="text-[10px] text-muted-foreground mb-0.5">Saldo</p>
+        <p className="text-xl font-extrabold text-primary">Rp{(masuk - keluar).toLocaleString('id-ID')}</p>
       </div>
 
       {pieData.some(d => d.value > 0) && (
         <div className="sanfiq-card">
           <p className="sanfiq-label">Distribusi</p>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={160}>
             <PieChart>
-              <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={70} dataKey="value" label={({ name }) => name}>
+              <Pie data={pieData} cx="50%" cy="50%" innerRadius={35} outerRadius={60} dataKey="value" label={({ name }) => name}>
                 {pieData.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
               </Pie>
               <Tooltip />

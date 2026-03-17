@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import SplashScreen from "./components/SplashScreen";
 
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -28,6 +29,7 @@ import CleaningPage from "./pages/CleaningPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import MessagesPage from "./pages/MessagesPage";
 import BudgetPage from "./pages/BudgetPage";
+import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,7 +38,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, profile, loading } = useAuthStore();
   if (loading) return (
     <div className="min-h-dvh flex items-center justify-center bg-background">
-      <div className="w-10 h-10 rounded-2xl bg-primary animate-pulse" />
+      <div className="w-8 h-8 rounded-xl bg-primary animate-pulse" />
     </div>
   );
   if (!user || !profile) return <Navigate to="/login" replace />;
@@ -53,10 +55,9 @@ const AuthRoute = ({ children }: { children: React.ReactNode }) => {
 const AppContent = () => {
   const { initialize, profile, user } = useAuthStore();
   const { fetchNotifications, subscribeRealtime } = useNotificationStore();
+  const [showSplash, setShowSplash] = useState(true);
 
-  useEffect(() => {
-    initialize();
-  }, []);
+  useEffect(() => { initialize(); }, []);
 
   useEffect(() => {
     if (user && profile) {
@@ -65,6 +66,10 @@ const AppContent = () => {
       return unsub;
     }
   }, [user, profile]);
+
+  if (showSplash) {
+    return <SplashScreen onDone={() => setShowSplash(false)} />;
+  }
 
   return (
     <BrowserRouter>
@@ -92,6 +97,7 @@ const AppContent = () => {
         <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
         <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
         <Route path="/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
         
         <Route path="*" element={<NotFound />} />
       </Routes>

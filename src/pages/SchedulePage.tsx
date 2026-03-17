@@ -4,10 +4,11 @@ import { Jadwal } from '@/types';
 import Modal from '@/components/Modal';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonList } from '@/components/SkeletonCard';
-import { Plus, Calendar, Download } from 'lucide-react';
+import { Plus, Calendar, Download, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { createPDF, addTable, savePDF } from '@/utils/pdfHelper';
+
+const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
 const SchedulePage: React.FC = () => {
   const [schedules, setSchedules] = useState<Jadwal[]>([]);
@@ -24,7 +25,7 @@ const SchedulePage: React.FC = () => {
   useEffect(() => { fetchSchedules(); }, []);
 
   const fetchSchedules = async () => {
-    const { data } = await supabase.from('jadwal').select('*').order('jam');
+    const { data } = await supabase.from('jadwal').select('*').not('kegiatan', 'ilike', '%piket%').order('jam');
     setSchedules((data || []) as Jadwal[]);
     setLoading(false);
   };
@@ -37,12 +38,16 @@ const SchedulePage: React.FC = () => {
     setShowAdd(false); setHari(''); setJam(''); setKegiatan(''); setTempat(''); setUstad(''); fetchSchedules();
   };
 
+  const deleteSchedule = async (id: string) => {
+    await supabase.from('jadwal').delete().eq('id', id);
+    toast.success('Jadwal dihapus');
+    fetchSchedules();
+  };
+
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text('JADWAL KEGIATAN - Pesantren AT-TAUFIQ', 14, 20);
-    const tableData = filtered.map(s => [s.type, s.hari || '-', s.jam || '-', s.kegiatan, s.tempat || '-', s.ustad || '-']);
-    (doc as any).autoTable({ head: [['Tipe', 'Hari', 'Jam', 'Kegiatan', 'Tempat', 'Ustad']], body: tableData, startY: 30 });
-    doc.save('jadwal.pdf');
+    const doc = createPDF('JADWAL KEGIATAN', 'Pesantren AT-TAUFIQ');
+    addTable(doc, [['Tipe', 'Hari', 'Jam', 'Kegiatan', 'Tempat', 'Ustad']], filtered.map(s => [s.type, s.hari || '-', s.jam || '-', s.kegiatan, s.tempat || '-', s.ustad || '-']));
+    savePDF(doc, 'jadwal-kegiatan.pdf');
     toast.success('PDF didownload');
   };
 
@@ -53,41 +58,40 @@ const SchedulePage: React.FC = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-extrabold text-foreground">Jadwal</h1>
+        <h1 className="text-lg font-extrabold text-foreground">Jadwal</h1>
         <div className="flex gap-2">
-          <button onClick={exportPDF} className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center"><Download className="w-5 h-5" /></button>
-          <button onClick={() => setShowAdd(true)} className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"><Plus className="w-5 h-5 text-primary-foreground" /></button>
+          <button onClick={exportPDF} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center"><Download className="w-4 h-4" /></button>
+          <button onClick={() => setShowAdd(true)} className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center"><Plus className="w-4 h-4 text-primary-foreground" /></button>
         </div>
       </div>
 
-      <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 mb-3 overflow-x-auto pb-1">
         {(['semua', 'harian', 'mingguan', 'bulanan'] as const).map(f => (
-          <button key={f} className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${filter === f ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`} onClick={() => setFilter(f)}>
+          <button key={f} className={`px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap ${filter === f ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`} onClick={() => setFilter(f)}>
             {f.charAt(0).toUpperCase() + f.slice(1)}
           </button>
         ))}
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState title="Belum ada jadwal" />
-      ) : (
+      {filtered.length === 0 ? <EmptyState title="Belum ada jadwal" /> : (
         filtered.map(s => (
-          <div key={s.id} className="sanfiq-card">
-            <div className="flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-primary mt-0.5" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">{s.kegiatan}</p>
-                <p className="text-xs text-muted-foreground">{s.hari && `${s.hari} · `}{s.jam || '-'} · {s.tempat || '-'}</p>
-                {s.ustad && <p className="text-xs text-primary mt-0.5">Ustad: {s.ustad}</p>}
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-bold mt-1 inline-block">{s.type}</span>
-              </div>
+          <div key={s.id} className="sanfiq-card flex items-start gap-3">
+            <Calendar className="w-4 h-4 text-primary mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-foreground">{s.kegiatan}</p>
+              <p className="text-xs text-muted-foreground">{s.hari && `${s.hari} · `}{s.jam || '-'} · {s.tempat || '-'}</p>
+              {s.ustad && <p className="text-xs text-primary mt-0.5">Ustad: {s.ustad}</p>}
+              <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground font-bold mt-1 inline-block">{s.type}</span>
             </div>
+            <button onClick={() => deleteSchedule(s.id)} className="w-7 h-7 rounded-lg bg-destructive/10 flex items-center justify-center">
+              <Trash2 className="w-3 h-3 text-destructive" />
+            </button>
           </div>
         ))
       )}
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Tambah Jadwal">
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex gap-2">
             {(['harian', 'mingguan', 'bulanan'] as const).map(t => (
               <button key={t} className={`flex-1 py-2 rounded-xl text-xs font-bold ${type === t ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`} onClick={() => setType(t)}>
@@ -95,7 +99,10 @@ const SchedulePage: React.FC = () => {
               </button>
             ))}
           </div>
-          <input className="sanfiq-input" placeholder="Hari" value={hari} onChange={e => setHari(e.target.value)} />
+          <select className="sanfiq-input" value={hari} onChange={e => setHari(e.target.value)}>
+            <option value="">Pilih Hari</option>
+            {HARI_LIST.map(h => <option key={h} value={h}>{h}</option>)}
+          </select>
           <input className="sanfiq-input" placeholder="Jam (cth: 05:00)" value={jam} onChange={e => setJam(e.target.value)} />
           <input className="sanfiq-input" placeholder="Kegiatan" value={kegiatan} onChange={e => setKegiatan(e.target.value)} />
           <input className="sanfiq-input" placeholder="Tempat" value={tempat} onChange={e => setTempat(e.target.value)} />
