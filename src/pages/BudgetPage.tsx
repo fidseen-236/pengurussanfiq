@@ -28,6 +28,7 @@ const BudgetPage: React.FC = () => {
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState<Anggaran | null>(null);
   const [showDelete, setShowDelete] = useState<Anggaran | null>(null);
+  const [showRealisasi, setShowRealisasi] = useState<Anggaran | null>(null);
   const [nama, setNama] = useState('');
   const [nominal, setNominal] = useState('');
   const [deadline, setDeadline] = useState('');
