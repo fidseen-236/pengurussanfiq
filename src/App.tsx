@@ -26,6 +26,8 @@ import HealthPage from "./pages/HealthPage";
 import CheckupPage from "./pages/CheckupPage";
 import CleaningPage from "./pages/CleaningPage";
 import NotificationsPage from "./pages/NotificationsPage";
+import MessagesPage from "./pages/MessagesPage";
+import BudgetPage from "./pages/BudgetPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
