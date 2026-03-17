@@ -13,7 +13,7 @@ import {
 const ICON_MAP: Record<string, React.FC<any>> = {
   LayoutDashboard, CheckSquare, ClipboardList, Star, Users, UserCog,
   Receipt, Wallet, FileText, ShieldAlert, Calendar, ClipboardCheck,
-  Heart, Stethoscope, Sparkles,
+  Heart, Stethoscope, Sparkles, MessageSquare, Target,
 };
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {

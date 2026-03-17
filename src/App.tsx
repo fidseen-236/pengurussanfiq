@@ -90,6 +90,8 @@ const AppContent = () => {
         <Route path="/checkup" element={<ProtectedRoute><CheckupPage /></ProtectedRoute>} />
         <Route path="/cleaning" element={<ProtectedRoute><CleaningPage /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+        <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
+        <Route path="/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
         
         <Route path="*" element={<NotFound />} />
       </Routes>
