@@ -7,13 +7,13 @@ import { ROLE_LABELS } from '@/types';
 import {
   LayoutDashboard, CheckSquare, ClipboardList, Star, Users, UserCog,
   Receipt, Wallet, FileText, ShieldAlert, Calendar, ClipboardCheck,
-  Heart, Stethoscope, Sparkles, Bell, LogOut
+  Heart, Stethoscope, Sparkles, Bell, LogOut, MessageSquare, Target
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.FC<any>> = {
   LayoutDashboard, CheckSquare, ClipboardList, Star, Users, UserCog,
   Receipt, Wallet, FileText, ShieldAlert, Calendar, ClipboardCheck,
-  Heart, Stethoscope, Sparkles,
+  Heart, Stethoscope, Sparkles, MessageSquare, Target,
 };
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {

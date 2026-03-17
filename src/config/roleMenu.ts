@@ -10,12 +10,13 @@ export const ROLE_MENU: Record<UserRole, MenuItem[]> = {
   KETUA_SANTRI: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Tugas', path: '/tasks', icon: 'CheckSquare' },
-    { label: 'Program', path: '/programs', icon: 'ClipboardList' },
+    { label: 'Pesan', path: '/messages', icon: 'MessageSquare' },
     { label: 'Rating', path: '/ratings', icon: 'Star' },
   ],
   WAKIL_KETUA_SANTRI: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Tugas', path: '/tasks', icon: 'CheckSquare' },
+    { label: 'Pesan', path: '/messages', icon: 'MessageSquare' },
     { label: 'Program', path: '/programs', icon: 'ClipboardList' },
   ],
   SEKRETARIS: [
@@ -28,7 +29,7 @@ export const ROLE_MENU: Record<UserRole, MenuItem[]> = {
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Bayar', path: '/payments', icon: 'Receipt' },
     { label: 'Keuangan', path: '/finance', icon: 'Wallet' },
-    { label: 'Laporan', path: '/reports', icon: 'FileText' },
+    { label: 'Anggaran', path: '/budget', icon: 'Target' },
   ],
   KEAMANAN: [
     { label: 'Pelanggaran', path: '/violations', icon: 'ShieldAlert' },
