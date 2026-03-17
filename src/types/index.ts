@@ -151,3 +151,24 @@ export interface Notification {
   is_read: boolean;
   created_at: string;
 }
+
+export interface Saran {
+  id: string;
+  dari_user: string;
+  dari_role: UserRole;
+  ke_role?: UserRole;
+  isi: string;
+  created_at: string;
+}
+
+export interface Anggaran {
+  id: string;
+  nama: string;
+  nominal: number;
+  deadline?: string;
+  target?: string;
+  terealisasi: number;
+  status: 'AKTIF' | 'SELESAI' | 'BATAL';
+  created_by?: string;
+  created_at: string;
+}

@@ -225,6 +225,14 @@ const BudgetPage: React.FC = () => {
           <button className="flex-1 py-4 rounded-2xl bg-destructive text-destructive-foreground font-bold" onClick={deleteItem}>Hapus</button>
         </div>
       </Modal>
+
+      {/* Realisasi Modal */}
+      <RealisasiModal
+        open={!!showRealisasi}
+        onClose={() => setShowRealisasi(null)}
+        currentAmount={Number(showRealisasi?.terealisasi || 0)}
+        onSave={(amount) => showRealisasi && updateRealisasi(showRealisasi.id, amount)}
+      />
     </div>
   );
 };

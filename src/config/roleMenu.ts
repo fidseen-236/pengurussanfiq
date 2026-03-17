@@ -29,7 +29,7 @@ export const ROLE_MENU: Record<UserRole, MenuItem[]> = {
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Bayar', path: '/payments', icon: 'Receipt' },
     { label: 'Keuangan', path: '/finance', icon: 'Wallet' },
-    { label: 'Laporan', path: '/reports', icon: 'FileText' },
+    { label: 'Anggaran', path: '/budget', icon: 'Target' },
   ],
   KEAMANAN: [
     { label: 'Pelanggaran', path: '/violations', icon: 'ShieldAlert' },
