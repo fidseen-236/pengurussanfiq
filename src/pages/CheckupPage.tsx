@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Pemeriksaan } from '@/types';
 import Modal from '@/components/Modal';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonList } from '@/components/SkeletonCard';
 import { Plus, Stethoscope, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { createPDF, addTable, savePDF } from '@/utils/pdfHelper';
 
 const CheckupPage: React.FC = () => {
   const [records, setRecords] = useState<any[]>([]);
@@ -44,11 +42,10 @@ const CheckupPage: React.FC = () => {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text('LAPORAN PEMERIKSAAN KESEHATAN - Pesantren AT-TAUFIQ', 14, 20);
-    const tableData = records.map(r => [r.tanggal, r.santri?.nama || '-', r.bb || '-', r.tb || '-', r.tht || '-', r.vitamin_c ? 'Ya' : 'Tidak']);
-    (doc as any).autoTable({ head: [['Tanggal', 'Nama', 'BB (kg)', 'TB (cm)', 'THT', 'Vitamin C']], body: tableData, startY: 30 });
-    doc.save('pemeriksaan-kesehatan.pdf');
+    const doc = createPDF('LAPORAN PEMERIKSAAN KESEHATAN', 'Pesantren AT-TAUFIQ');
+    addTable(doc, [['Tanggal', 'Nama', 'NIS', 'BB (kg)', 'TB (cm)', 'THT', 'Vitamin C']],
+      records.map(r => [r.tanggal, r.santri?.nama || '-', r.santri?.nis || '-', r.bb || '-', r.tb || '-', r.tht || '-', r.vitamin_c ? 'Ya' : 'Tidak']));
+    savePDF(doc, 'pemeriksaan-kesehatan.pdf');
     toast.success('PDF didownload');
   };
 
@@ -57,20 +54,18 @@ const CheckupPage: React.FC = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-extrabold text-foreground">Pemeriksaan</h1>
+        <h1 className="text-lg font-extrabold text-foreground">Pemeriksaan</h1>
         <div className="flex gap-2">
-          <button onClick={exportPDF} className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center"><Download className="w-5 h-5" /></button>
-          <button onClick={() => setShowAdd(true)} className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"><Plus className="w-5 h-5 text-primary-foreground" /></button>
+          <button onClick={exportPDF} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center"><Download className="w-4 h-4" /></button>
+          <button onClick={() => setShowAdd(true)} className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center"><Plus className="w-4 h-4 text-primary-foreground" /></button>
         </div>
       </div>
 
-      {records.length === 0 ? (
-        <EmptyState title="Belum ada data pemeriksaan" />
-      ) : (
+      {records.length === 0 ? <EmptyState title="Belum ada data pemeriksaan" /> : (
         records.map(r => (
           <div key={r.id} className="sanfiq-card">
             <div className="flex items-start gap-3">
-              <Stethoscope className="w-5 h-5 text-primary mt-0.5" />
+              <Stethoscope className="w-4 h-4 text-primary mt-0.5" />
               <div>
                 <p className="text-sm font-semibold text-foreground">{r.santri?.nama || '-'}</p>
                 <p className="text-xs text-muted-foreground">BB: {r.bb || '-'}kg · TB: {r.tb || '-'}cm · THT: {r.tht || '-'}</p>
@@ -82,7 +77,7 @@ const CheckupPage: React.FC = () => {
       )}
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Input Pemeriksaan">
-        <div className="space-y-4">
+        <div className="space-y-3">
           <select className="sanfiq-input" value={santriId} onChange={e => setSantriId(e.target.value)}>
             <option value="">Pilih Santri</option>
             {santriList.map(s => <option key={s.id} value={s.id}>{s.nama}</option>)}
