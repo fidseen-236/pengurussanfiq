@@ -174,10 +174,7 @@ const BudgetPage: React.FC = () => {
                   <button className="flex-1 py-2 rounded-xl bg-muted text-foreground text-xs font-bold" onClick={() => openEdit(item)}>
                     <Edit2 className="w-3 h-3 inline mr-1" />Edit
                   </button>
-                  <button className="flex-1 py-2 rounded-xl bg-primary/10 text-primary text-xs font-bold" onClick={() => {
-                    const val = prompt('Masukkan jumlah realisasi:');
-                    if (val) updateRealisasi(item.id, Number(val));
-                  }}>Update Realisasi</button>
+                  <button className="flex-1 py-2 rounded-xl bg-primary/10 text-primary text-xs font-bold" onClick={() => setShowRealisasi(item)}>Update Realisasi</button>
                   <button className="flex-1 py-2 rounded-xl bg-secondary text-secondary-foreground text-xs font-bold" onClick={() => updateStatus(item.id, 'SELESAI')}>Selesai</button>
                 </div>
               )}
