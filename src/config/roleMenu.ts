@@ -16,6 +16,7 @@ export const ROLE_MENU: Record<UserRole, MenuItem[]> = {
   WAKIL_KETUA_SANTRI: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Tugas', path: '/tasks', icon: 'CheckSquare' },
+    { label: 'Pesan', path: '/messages', icon: 'MessageSquare' },
     { label: 'Program', path: '/programs', icon: 'ClipboardList' },
   ],
   SEKRETARIS: [
